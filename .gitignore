@@ -1,0 +1,30 @@
+# .NET derleme çıktıları
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+.vs/
+TestResults/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+appsettings.*.json
+
+# Editör ve işletim sistemi
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Arşivler
+*.zip

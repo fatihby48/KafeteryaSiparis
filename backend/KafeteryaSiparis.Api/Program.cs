@@ -1,6 +1,12 @@
+using System.Text;
+using System.Text.Json.Serialization;
 using KafeteryaSiparis.Api.Common;
 using KafeteryaSiparis.Api.Data;
+using KafeteryaSiparis.Api.Models;
+using KafeteryaSiparis.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 // Gizli bilgiler (bağlantı dizesi, JWT anahtarı, yönetici şifresi) .env dosyasından
 // veya ortam değişkenlerinden okunur; kaynak koda ve appsettings.json'a yazılmaz.
@@ -13,14 +19,51 @@ var baglanti = builder.Configuration.GetConnectionString("Default");
 if (string.IsNullOrWhiteSpace(baglanti))
     throw new InvalidOperationException("ConnectionStrings:Default tanımlı değil. .env.example dosyasını .env olarak kopyalayın.");
 
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtAyarlari>() ?? new JwtAyarlari();
+if (jwt.Key.Length < 32)
+    throw new InvalidOperationException("Jwt:Key en az 32 karakter olmalı.");
+
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(baglanti));
-builder.Services.AddControllers();
+builder.Services.Configure<JwtAyarlari>(builder.Configuration.GetSection("Jwt"));
+builder.Services.AddSingleton<TokenServisi>();
+builder.Services.AddScoped<AuthServisi>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
+{
+    o.MapInboundClaims = false;
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidIssuer = jwt.Issuer,
+        ValidAudience = jwt.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+        ValidateIssuerSigningKey = true,
+        ClockSkew = TimeSpan.FromMinutes(1),
+        RoleClaimType = TokenServisi.RolClaim,
+        NameClaimType = "sub"
+    };
+});
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(Politikalar.Yonetici, p => p.RequireRole(Roller.Yonetici))
+    .AddPolicy(Politikalar.Ogrenci, p => p.RequireRole(Roller.Ogrenci));
+
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+
+var kokenler = (builder.Configuration["Cors:Origins"] ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(kokenler).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+app.UseStatusCodePages(); // Gövdesiz 401/403/404 yanıtları da ProblemDetails olarak döner.
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.Run();

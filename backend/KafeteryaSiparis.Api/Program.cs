@@ -27,6 +27,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(baglanti));
 builder.Services.Configure<JwtAyarlari>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddSingleton<TokenServisi>();
 builder.Services.AddScoped<AuthServisi>();
+builder.Services.AddScoped<MenuServisi>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {

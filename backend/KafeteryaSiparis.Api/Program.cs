@@ -28,6 +28,9 @@ builder.Services.Configure<JwtAyarlari>(builder.Configuration.GetSection("Jwt"))
 builder.Services.AddSingleton<TokenServisi>();
 builder.Services.AddScoped<AuthServisi>();
 builder.Services.AddScoped<MenuServisi>();
+builder.Services.AddScoped<TeslimSaatiServisi>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<KafeteryaTakvimi>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
 {

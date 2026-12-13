@@ -30,6 +30,7 @@ builder.Services.AddScoped<AuthServisi>();
 builder.Services.AddScoped<MenuServisi>();
 builder.Services.AddScoped<TeslimSaatiServisi>();
 builder.Services.AddScoped<SiparisServisi>();
+builder.Services.AddScoped<OgrenciServisi>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<KafeteryaTakvimi>();
 

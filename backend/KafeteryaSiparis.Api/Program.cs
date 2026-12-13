@@ -52,10 +52,20 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy(Politikalar.Yonetici, p => p.RequireRole(Roller.Yonetici))
     .AddPolicy(Politikalar.Ogrenci, p => p.RequireRole(Roller.Ogrenci));
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(o =>
+    {
+        // Sorgu dizesi ve JSON dönüşüm hatalarının varsayılan İngilizce iletileri yerine.
+        var iletiler = o.ModelBindingMessageProvider;
+        iletiler.SetAttemptedValueIsInvalidAccessor((deger, _) => $"'{deger}' geçerli bir değer değil.");
+        iletiler.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+        iletiler.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+        iletiler.SetUnknownValueIsInvalidAccessor(_ => "Geçerli bir değer değil.");
+        iletiler.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi gerekli.");
+    })
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<HataYakalayici>();
 
 var kokenler = (builder.Configuration["Cors:Origins"] ?? "")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -63,7 +73,18 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(kokenler).Al
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.UseStatusCodePages(); // Gövdesiz 401/403/404 yanıtları da ProblemDetails olarak döner.
+
+app.Use(async (context, sonraki) =>
+{
+    var basliklar = context.Response.Headers;
+    basliklar.XContentTypeOptions = "nosniff";
+    basliklar.XFrameOptions = "DENY";
+    basliklar["Referrer-Policy"] = "no-referrer";
+    basliklar.ContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
+    await sonraki();
+});
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();

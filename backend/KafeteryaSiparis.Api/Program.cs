@@ -62,7 +62,11 @@ builder.Services.AddControllers(o =>
         iletiler.SetUnknownValueIsInvalidAccessor(_ => "Geçerli bir değer değil.");
         iletiler.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi gerekli.");
     })
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        o.AllowInputFormatterExceptionMessages = false;
+    });
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<HataYakalayici>();
@@ -72,6 +76,8 @@ var kokenler = (builder.Configuration["Cors:Origins"] ?? "")
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(kokenler).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+await VeriTohumu.UygulaAsync(app);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages(); // Gövdesiz 401/403/404 yanıtları da ProblemDetails olarak döner.
@@ -94,3 +100,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+// Testlerde WebApplicationFactory<Program> ile erişilebilmesi için.
+public partial class Program;

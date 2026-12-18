@@ -1,0 +1,50 @@
+/* Tepsi: kafeterya ön sipariş.
+   Palet: paslanmaz çelik zemin, patlıcan moru ana renk, mercimek sarısı vurgu. */
+:root {
+  --celik-50: #eff2f4;
+  --celik-100: #e1e7ea;
+  --celik-300: #c3cdd3;
+  --celik-600: #596770;
+  --patlican: #3b1c4a;
+  --patlican-acik: #5d3472;
+  --mercimek: #f0a92b;
+  --mercimek-acik: #fdf0d4;
+  --marul: #266b3a;
+  --marul-acik: #dff0e2;
+  --domates: #b3261a;
+  --domates-acik: #fbe5e2;
+  --porselen: #ffffff;
+  --metin: #25182c;
+
+  --yazi: 'Sofia Sans Variable', 'Segoe UI', sans-serif;
+  --tabela: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--celik-100);
+  color: var(--metin);
+  font: 400 1.0625rem/1.5 var(--yazi);
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--tabela);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.25rem, 6vw, 3.25rem); }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.35rem; }
+p { margin: 0; }
+a { color: var(--patlican-acik); }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--mercimek);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--patlican);
+}

@@ -1,22 +1,35 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import OturumSaglayici from './baglam/OturumSaglayici'
+import TepsiSaglayici from './baglam/TepsiSaglayici'
+import Korumali from './bilesenler/Korumali'
 import Yerlesim from './bilesenler/Yerlesim'
 import Bulunamadi from './sayfalar/Bulunamadi'
 import Giris from './sayfalar/Giris'
 import Kayit from './sayfalar/Kayit'
+import Menu from './sayfalar/Menu'
+import UrunDetay from './sayfalar/UrunDetay'
+import UrunFormu from './sayfalar/UrunFormu'
 
 export default function App() {
   return (
     <OturumSaglayici>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Yerlesim />}>
-            <Route path="giris" element={<Giris />} />
-            <Route path="kayit" element={<Kayit />} />
-            <Route path="*" element={<Bulunamadi />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <TepsiSaglayici>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Yerlesim />}>
+              <Route index element={<Menu />} />
+              <Route path="menu/:id" element={<UrunDetay />} />
+              <Route path="giris" element={<Giris />} />
+              <Route path="kayit" element={<Kayit />} />
+              <Route element={<Korumali rol="Yonetici" />}>
+                <Route path="menu/yeni" element={<UrunFormu />} />
+                <Route path="menu/:id/duzenle" element={<UrunFormu />} />
+              </Route>
+              <Route path="*" element={<Bulunamadi />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </TepsiSaglayici>
     </OturumSaglayici>
   )
 }

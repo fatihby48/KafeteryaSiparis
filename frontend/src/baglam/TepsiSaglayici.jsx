@@ -31,16 +31,28 @@ export default function TepsiSaglayici({ children }) {
     })
   }, [])
 
+  /** Güncel fiyatları işler; menüden kalkan veya satışa kapanan ürünleri (null) çıkarır. */
+  const tazele = useCallback((guncelUrunler) => {
+    setKalemler((onceki) =>
+      onceki.flatMap((k) => {
+        if (!guncelUrunler.has(k.id)) return [k]
+        const u = guncelUrunler.get(k.id)
+        return u ? [{ ...k, ad: u.ad, fiyat: u.fiyat, kategori: u.kategori }] : []
+      }),
+    )
+  }, [])
+
   const deger = useMemo(
     () => ({
       kalemler,
       adetDegistir,
+      tazele,
       bosalt: () => setKalemler([]),
       adet: (id) => kalemler.find((k) => k.id === id)?.adet ?? 0,
       toplamAdet: kalemler.reduce((t, k) => t + k.adet, 0),
       toplamTutar: kalemler.reduce((t, k) => t + k.adet * k.fiyat, 0),
     }),
-    [kalemler, adetDegistir],
+    [kalemler, adetDegistir, tazele],
   )
   return <TepsiBaglami.Provider value={deger}>{children}</TepsiBaglami.Provider>
 }

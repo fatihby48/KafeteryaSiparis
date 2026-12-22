@@ -7,6 +7,9 @@ import Bulunamadi from './sayfalar/Bulunamadi'
 import Giris from './sayfalar/Giris'
 import Kayit from './sayfalar/Kayit'
 import Menu from './sayfalar/Menu'
+import SiparisDetay from './sayfalar/SiparisDetay'
+import SiparisVer from './sayfalar/SiparisVer'
+import Siparisler from './sayfalar/Siparisler'
 import UrunDetay from './sayfalar/UrunDetay'
 import UrunFormu from './sayfalar/UrunFormu'
 
@@ -21,6 +24,13 @@ export default function App() {
               <Route path="menu/:id" element={<UrunDetay />} />
               <Route path="giris" element={<Giris />} />
               <Route path="kayit" element={<Kayit />} />
+              <Route element={<Korumali />}>
+                <Route path="siparisler" element={<Siparisler />} />
+                <Route path="siparisler/:id" element={<SiparisDetay />} />
+              </Route>
+              <Route element={<Korumali rol="Ogrenci" />}>
+                <Route path="siparis" element={<SiparisVer />} />
+              </Route>
               <Route element={<Korumali rol="Yonetici" />}>
                 <Route path="menu/yeni" element={<UrunFormu />} />
                 <Route path="menu/:id/duzenle" element={<UrunFormu />} />

@@ -7,9 +7,12 @@ import Bulunamadi from './sayfalar/Bulunamadi'
 import Giris from './sayfalar/Giris'
 import Kayit from './sayfalar/Kayit'
 import Menu from './sayfalar/Menu'
+import Ogrenciler from './sayfalar/Ogrenciler'
+import Profil from './sayfalar/Profil'
 import SiparisDetay from './sayfalar/SiparisDetay'
 import SiparisVer from './sayfalar/SiparisVer'
 import Siparisler from './sayfalar/Siparisler'
+import TeslimSaatleri from './sayfalar/TeslimSaatleri'
 import UrunDetay from './sayfalar/UrunDetay'
 import UrunFormu from './sayfalar/UrunFormu'
 
@@ -30,8 +33,11 @@ export default function App() {
               </Route>
               <Route element={<Korumali rol="Ogrenci" />}>
                 <Route path="siparis" element={<SiparisVer />} />
+                <Route path="profil" element={<Profil />} />
               </Route>
               <Route element={<Korumali rol="Yonetici" />}>
+                <Route path="teslim-saatleri" element={<TeslimSaatleri />} />
+                <Route path="ogrenciler" element={<Ogrenciler />} />
                 <Route path="menu/yeni" element={<UrunFormu />} />
                 <Route path="menu/:id/duzenle" element={<UrunFormu />} />
               </Route>

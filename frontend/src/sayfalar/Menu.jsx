@@ -44,7 +44,7 @@ export default function Menu() {
   return (
     <>
       <header className="baslik">
-        <h1>{yoneticiMi ? 'Menüyü yönet' : 'Tepsini şimdi doldur, sıraya girmeden al'}</h1>
+        <h1>{yoneticiMi ? 'Menüyü yönet' : 'Tepsinizi şimdi doldurun, sıraya girmeden alın'}</h1>
         {yoneticiMi && <Link to="/menu/yeni" className="dugme">Ürün ekle</Link>}
       </header>
 

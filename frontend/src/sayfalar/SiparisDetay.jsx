@@ -77,7 +77,7 @@ export default function SiparisDetay() {
             <tr key={k.menuUrunuId}><td>{k.urunAdi}</td><td>{k.adet}</td><td>{tl(k.tutar)}</td></tr>
           ))}
         </tbody>
-        <tfoot><tr><th scope="row" colSpan={2}>Teslimde ödenecek</th><td><strong className="fiyat">{tl(siparis.toplamTutar)}</strong></td></tr></tfoot>
+        <tfoot><tr><th scope="row" colSpan={2}>{siparis.durum === 'IptalEdildi' ? 'Toplam' : 'Teslimde ödenecek'}</th><td><strong className="fiyat">{tl(siparis.toplamTutar)}</strong></td></tr></tfoot>
       </table>
       {siparis.not && <p><strong>Not:</strong> {siparis.not}</p>}
 

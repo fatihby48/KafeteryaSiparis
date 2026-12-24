@@ -122,10 +122,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .tepsi-yani { position: sticky; top: 1rem; }
 }
 
-.filtre { display: grid; gap: .8rem 1rem; margin-bottom: 1.25rem; }
+.filtre { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1rem; margin-bottom: 1.25rem; }
+.kategoriler, .filtre__ara, .filtre__alt { grid-column: 1 / -1; }
 @media (min-width: 40rem) {
   .filtre { grid-template-columns: 1fr 10rem 11rem; }
-  .kategoriler, .filtre__alt { grid-column: 1 / -1; }
+  .filtre__ara { grid-column: auto; }
 }
 .kategoriler { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .kategoriler label { position: relative; cursor: pointer; }
@@ -218,7 +219,7 @@ button.goz__bos:hover { background: rgb(255 255 255 / .25); }
 .secim { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: .6rem; }
 .secim legend { padding: 0; margin-bottom: .6rem; font: 800 1.5rem/1 var(--tabela); }
 .secim__gunler { display: flex; flex-wrap: wrap; gap: .5rem; }
-.secim__saatler { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+.secim__saatler { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); }
 .secim label { position: relative; cursor: pointer; }
 .secim input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
 .secim label > span { display: block; height: 100%; padding: .6rem .9rem; border-radius: 8px; background: var(--celik-50); box-shadow: inset 0 0 0 1.5px var(--celik-300); }

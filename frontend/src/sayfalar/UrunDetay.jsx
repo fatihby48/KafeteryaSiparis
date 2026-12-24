@@ -45,7 +45,7 @@ export default function UrunDetay() {
       {urun.aciklama && <p>{urun.aciklama}</p>}
       <dl className="kunye">
         <div><dt>Kalori</dt><dd>{urun.kalori} kcal</dd></div>
-        <div><dt>Beslenme</dt><dd>{urun.vejetaryen ? 'Vejetaryen' : 'Et, tavuk veya balık içerir'}</dd></div>
+        <div><dt>Beslenme</dt><dd>{urun.vejetaryen ? 'Vejetaryen' : 'Vejetaryen değil'}</dd></div>
         <div><dt>Alerjenler</dt><dd>{urun.alerjenler ?? 'Bildirilen alerjen yok'}</dd></div>
       </dl>
       <Bildirim>{silHatasi}</Bildirim>

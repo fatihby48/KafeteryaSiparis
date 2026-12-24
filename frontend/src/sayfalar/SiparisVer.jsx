@@ -49,6 +49,14 @@ export default function SiparisVer() {
   const [gonderiliyor, setGonderiliyor] = useState(false)
   const { veri: saatler, hata: saatHatasi, yenile } = useVeri(useCallback(() => api.uygunluk(tarih), [tarih]))
 
+  // Bugünün saatleri geçtiyse sayfa, kullanıcı gün seçmeden ilk uygun güne geçer.
+  const gunSecildi = useRef(false)
+  useEffect(() => {
+    if (gunSecildi.current || !saatler?.length || saatler.some((s) => !s.engel)) return
+    gunSecildi.current = true
+    if (tarih === gunler[0] && gunler[1]) setTarih(gunler[1])
+  }, [saatler, tarih, gunler])
+
   const secili = saatler?.find((s) => s.id === saatId && !s.engel)
 
   const gonder = async (e) => {
@@ -93,7 +101,7 @@ export default function SiparisVer() {
             <div className="secim__gunler">
               {gunler.map((t) => (
                 <label key={t}>
-                  <input type="radio" name="gun" checked={t === tarih} onChange={() => setTarih(t)} />
+                  <input type="radio" name="gun" checked={t === tarih} onChange={() => { gunSecildi.current = true; setTarih(t) }} />
                   <span>{gun(t)}</span>
                 </label>
               ))}

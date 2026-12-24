@@ -61,7 +61,7 @@ export default function Siparisler() {
           ) : (
             <>
               <h2>Henüz sipariş yok</h2>
-              {!yoneticiMi && <Link to="/" className="dugme">İlk tepsini doldur</Link>}
+              {!yoneticiMi && <Link to="/" className="dugme">İlk tepsinizi doldurun</Link>}
             </>
           )}
         </section>

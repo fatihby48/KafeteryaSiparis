@@ -1,0 +1,99 @@
+name: CI
+
+# Her dala yapılan her push'ta ve çekme isteklerinde çalışır.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    # Testler bellek içi veritabanı yerine gerçek PostgreSQL ile koşar.
+    # Veritabanı yalnızca bu iş süresince yaşar ve dışarıya kapalıdır, bu yüzden şifresizdir.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      KAFETERYA_TEST_DB: Host=localhost;Port=5432;Username=postgres
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Paketleri geri yükle
+        run: dotnet restore
+
+      - name: Derle (uyarılar hata sayılır)
+        run: dotnet build --no-restore -c Release -warnaserror
+
+      - name: Testleri çalıştır
+        run: dotnet test --no-build -c Release --logger "trx;LogFileName=testler.trx" --results-directory TestResults
+
+      - name: Test sonuçlarını sakla
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-sonuclari
+          path: backend/TestResults/testler.trx
+
+      - name: Migration ve şema betiği modelle uyumlu mu?
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release -p KafeteryaSiparis.Api
+          dotnet ef migrations script -i --no-build --configuration Release -p KafeteryaSiparis.Api -o /tmp/schema.sql
+          diff --strip-trailing-cr ../database/schema.sql /tmp/schema.sql
+
+  onyuz:
+    name: Önyüz lint ve derleme
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  depo:
+    name: Yasaklı dosya denetimi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Derleme çıktısı, kütüphane veya .env eklenmiş mi?
+        run: |
+          if git ls-files | grep -E '(^|/)(node_modules|bin|obj|dist)/|\.(dll|exe|pdb|zip)$|(^|/)\.env$'; then
+            echo "::error::Yukarıdaki dosyalar depoda olmamalı."
+            exit 1
+          fi

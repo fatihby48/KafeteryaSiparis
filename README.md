@@ -1,5 +1,9 @@
 # Tepsi: Kafeterya Ön Sipariş
 
+[![CI](https://github.com/fatihby48/KafeteryaSiparis/actions/workflows/ci.yml/badge.svg)](https://github.com/fatihby48/KafeteryaSiparis/actions/workflows/ci.yml)
+
+GitHub deposu: <https://github.com/fatihby48/KafeteryaSiparis>
+
 Öğrenciler menüden tepsilerini doldurur, teslim gününü ve saatini seçer, siparişlerini sıra numarasıyla bankodan alır.
 Kafeterya yöneticisi menüyü, teslim saatlerini ve siparişlerin durumunu yönetir. Web Programlama dersi projesidir.
 
